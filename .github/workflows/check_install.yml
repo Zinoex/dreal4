@@ -1,9 +1,5 @@
 name: Check Install
 
-on:
-  schedule:
-    - cron: '0 6 * * *'
-
 jobs:
   ubuntu_20_04_install:
     name: ubuntu-20.04 install
