@@ -30,6 +30,11 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v4
+      - name: python
+        # third_party cpplint imports `sre_compile`, removed in Python 3.13.
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: remove-bazelisk
         run: if command -v bazelisk >/dev/null; then brew uninstall bazelisk || true; fi
       - name: setup

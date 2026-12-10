@@ -10,6 +10,7 @@ jobs:
   build_test_jammy:
     runs-on: ubuntu-22.04
     strategy:
+      fail-fast: false
       matrix:
         cc: [gcc-9, gcc-10, gcc-11, gcc-12, clang-13, clang-14]
     steps:
@@ -17,6 +18,15 @@ jobs:
        uses: actions/checkout@v4
      - name: setup
        run: sudo ./setup/ubuntu/22.04/install_prereqs.sh
+     - name: install compiler
+       # The runner image no longer ships every compiler in the matrix.
+       run: |
+         CC=${{ matrix.cc }}
+         case "${CC}" in
+           gcc-*) PKG="g++-${CC#gcc-}" ;;
+           clang-*) PKG="${CC}" ;;
+         esac
+         sudo apt-get install -y --no-install-recommends "${PKG}"
      - name: build and test
        run: |
          CC=${{ matrix.cc }} bazel test //... \
