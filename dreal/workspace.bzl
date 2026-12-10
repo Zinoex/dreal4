@@ -11,6 +11,7 @@ load(
     "python_configure",
 )
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+load("@dreal//tools:flex_lexer_h_repository.bzl", "flex_lexer_h_repository")
 load("@dreal//tools:gmp_repository.bzl", "gmp_repository")
 
 def dreal_workspace():
@@ -37,6 +38,8 @@ def dreal_workspace():
     )
 
     gmp_repository(name = "gmp")
+
+    flex_lexer_h_repository(name = "flex_lexer_h")
 
     python_configure(name = "local_config_python")
 

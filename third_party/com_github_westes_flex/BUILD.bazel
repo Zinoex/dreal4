@@ -3,11 +3,22 @@
 licenses(["notice"])
 
 # Headers to expose.
+# The generated scanners must use the FlexLexer.h of the flex that generated
+# them: this copy matches flex 2.6.4 (Linux); macOS uses Homebrew's flex and its
+# header (see tools/flex_lexer_h_repository.bzl).
 cc_library(
     name = "flex_lexer_h",
+    visibility = ["//visibility:public"],
+    deps = select({
+        "@dreal//tools:apple": ["@flex_lexer_h"],
+        "//conditions:default": [":flex_lexer_h_2_6_4"],
+    }),
+)
+
+cc_library(
+    name = "flex_lexer_h_2_6_4",
     hdrs = [
         "FlexLexer.h",
     ],
     includes = ["."],
-    visibility = ["//visibility:public"],
 )

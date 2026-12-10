@@ -14,11 +14,11 @@ lexyacc_toolchain(
     name = "lexyacc_remote",
     lex = select({
         "@dreal//tools:linux": "/usr/bin/flex",
-        # Apple's flex (2.6.4) matches third_party's FlexLexer.h; Homebrew's
-        # flex >= 2.7 rejects it with "FlexLexer.h version mismatch".
-        "@dreal//tools:darwin": "/usr/bin/flex",
-        "@dreal//tools:darwin_x86_64": "/usr/bin/flex",
-        "@dreal//tools:darwin_arm64": "/usr/bin/flex",
+        # On macOS, Homebrew's flex comes with its own FlexLexer.h (see
+        # tools/flex_lexer_h_repository.bzl).
+        "@dreal//tools:darwin": "/usr/local/opt/flex/bin/flex",
+        "@dreal//tools:darwin_x86_64": "/usr/local/opt/flex/bin/flex",
+        "@dreal//tools:darwin_arm64": "/opt/homebrew/opt/flex/bin/flex",
     }),
     yacc = select({
         "@dreal//tools:linux": "/usr/bin/bison",

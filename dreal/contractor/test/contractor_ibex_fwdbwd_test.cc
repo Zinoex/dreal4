@@ -25,6 +25,12 @@
 #include "dreal/util/interval.h"
 #include "dreal/util/string_to_interval.h"
 
+// `ExprSymbol::new_()` returns a reference to a heap-allocated node, which
+// GCC >= 13 misreports as a possibly dangling reference to a temporary.
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 13
+#pragma GCC diagnostic ignored "-Wdangling-reference"
+#endif
+
 namespace dreal {
 namespace {
 

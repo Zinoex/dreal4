@@ -9,6 +9,8 @@ cc_library(
     copts = [
         "-Wno-unused-but-set-variable",
         "-Wno-unknown-warning-option",
+        # macOS SDK deprecates sprintf; this is third-party code.
+        "-Wno-deprecated-declarations",
     ],
     visibility = ["//visibility:public"],
 )
