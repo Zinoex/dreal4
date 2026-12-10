@@ -123,3 +123,10 @@ test:kcov --test_timeout=120,600,1800,7200
 # When compiilng dReal as an external package, this rcfile is not loaded and we
 # won't promote warnings to errors by default.
 build --copt=-Werror
+# Per-OS settings (`build:macos`, `build:linux`) are applied automatically.
+common --enable_platform_specific_config
+
+# Homebrew's gmpxx.h (found via /usr/local/include on Intel Macs, so not
+# treated as a system header) declares `operator"" _mpz`, which Apple clang
+# >= 16 flags as deprecated.
+build:macos --copt=-Wno-deprecated-literal-operator
