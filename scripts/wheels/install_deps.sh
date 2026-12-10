@@ -20,6 +20,7 @@
 #
 # Supported hosts:
 #   - manylinux_2_28 containers (AlmaLinux 8, dnf), x86_64 / aarch64
+#   - Debian / Ubuntu (apt; run as root), used by Ubuntu CI
 #   - macOS with Homebrew, x86_64 / arm64
 #
 # Environment variables:
@@ -47,8 +48,19 @@ WAF_PYTHON="${WAF_PYTHON:-python3}"
 
 # --- System packages and Bazel --------------------------------------------
 if [[ "${OS}" == "Linux" ]]; then
-  # Everything comes from the base repos; skip EPEL (flaky mirrors).
-  dnf install -y --disablerepo="epel*" gmp-devel bison flex pkgconfig zlib-devel patch
+  if command -v dnf >/dev/null; then
+    # Everything comes from the base repos; skip EPEL (flaky mirrors).
+    dnf install -y --disablerepo="epel*" gmp-devel bison flex pkgconfig zlib-devel patch
+  elif command -v apt-get >/dev/null; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update || (sleep 30; apt-get update)
+    apt-get install -y --no-install-recommends \
+      bison ca-certificates cmake curl flex g++ libfl-dev libgmp-dev \
+      libpython3-dev make patch pkg-config python3 zlib1g-dev
+  else
+    echo "No supported package manager (dnf, apt-get) found." >&2
+    exit 1
+  fi
   case "${ARCH}" in
     x86_64)
       BAZEL_PLATFORM=linux-x86_64

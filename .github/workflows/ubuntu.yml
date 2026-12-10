@@ -7,62 +7,50 @@ on:
     branches: [ master ]
 
 jobs:
-  build_test_jammy:
-    runs-on: ubuntu-22.04
+  build_and_test:
+    name: ubuntu-24.04 (${{ matrix.cc }}${{ matrix.config && format(', {0}', matrix.config) || '' }})
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        cc: [gcc-9, gcc-10, gcc-11, gcc-12, clang-13, clang-14]
+        include:
+          - cc: gcc-12
+          - cc: gcc-13
+          - cc: gcc-14
+          - cc: clang-16
+          - cc: clang-17
+          - cc: clang-18
+          - cc: clang-18
+            config: ubsan
+          - cc: clang-18
+            config: asan
+    env:
+      # Prerequisites are built from pinned sources by the same script the
+      # wheels use (as on macOS), so CI does not depend on the dreal PPA.
+      DREAL_DEPS_PREFIX: /opt/dreal-deps
     steps:
-     - name: checkout
-       uses: actions/checkout@v4
-     - name: setup
-       run: sudo ./setup/ubuntu/22.04/install_prereqs.sh
-     - name: install compiler
-       # The runner image no longer ships every compiler in the matrix.
-       run: |
-         CC=${{ matrix.cc }}
-         case "${CC}" in
-           gcc-*) PKG="g++-${CC#gcc-}" ;;
-           clang-*) PKG="${CC}" ;;
-         esac
-         sudo apt-get install -y --no-install-recommends "${PKG}"
-     - name: build and test
-       run: |
-         CC=${{ matrix.cc }} bazel test //... \
-         -c dbg \
-         --test_output=errors \
-         --verbose_failures
-
-  ubsan_jammy:
-    runs-on: ubuntu-22.04
-    steps:
-     - name: checkout
-       uses: actions/checkout@v4
-     - name: setup
-       run: sudo ./setup/ubuntu/22.04/install_prereqs.sh
-     - name: build and test
-       run: |
-         CC=clang-14 bazel test //... \
-           -c dbg \
-           --config ubsan \
-           --test_output=errors \
-           --test_tag_filters=-no_ubsan \
-           --linkopt=-lgcc_s \
-           --verbose_failures
-
-  asan_jammy:
-    runs-on: ubuntu-22.04
-    steps:
-     - name: checkout
-       uses: actions/checkout@v4
-     - name: setup
-       run: sudo ./setup/ubuntu/22.04/install_prereqs.sh
-     - name: build and test
-       run: |
-         CC=clang-14 bazel test //... \
-           -c dbg \
-           --config asan \
-           --test_output=errors \
-           --test_tag_filters=-no_asan \
-           --verbose_failures
+      - name: checkout
+        uses: actions/checkout@v4
+      - name: setup
+        run: sudo DREAL_DEPS_PREFIX="${DREAL_DEPS_PREFIX}" bash scripts/wheels/install_deps.sh
+      - name: install compiler
+        run: |
+          CC=${{ matrix.cc }}
+          case "${CC}" in
+            gcc-*) PKG="g++-${CC#gcc-}" ;;
+            clang-*) PKG="${CC}" ;;
+          esac
+          sudo apt-get install -y --no-install-recommends "${PKG}"
+      - name: build and test
+        run: |
+          export PKG_CONFIG_PATH="${DREAL_DEPS_PREFIX}/lib/pkgconfig:${DREAL_DEPS_PREFIX}/share/pkgconfig"
+          CONFIG_ARGS=()
+          case "${{ matrix.config }}" in
+            ubsan) CONFIG_ARGS=(--config ubsan --test_tag_filters=-no_ubsan --linkopt=-lgcc_s) ;;
+            asan) CONFIG_ARGS=(--config asan --test_tag_filters=-no_asan) ;;
+          esac
+          CC=${{ matrix.cc }} bazel test //... \
+            -c dbg \
+            --test_output=errors \
+            --verbose_failures \
+            "${CONFIG_ARGS[@]}"
