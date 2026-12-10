@@ -14,7 +14,7 @@ jobs:
         cc: [gcc-9, gcc-10, gcc-11, gcc-12, clang-13, clang-14]
     steps:
      - name: checkout
-       uses: actions/checkout@v3
+       uses: actions/checkout@v4
      - name: setup
        run: sudo ./setup/ubuntu/22.04/install_prereqs.sh
      - name: build and test
@@ -24,28 +24,11 @@ jobs:
          --test_output=errors \
          --verbose_failures
 
-  build_test_focal:
-    runs-on: ubuntu-20.04
-    strategy:
-      matrix:
-        cc: [gcc-9, gcc-10, clang-10, clang-11, clang-12]
-    steps:
-     - name: checkout
-       uses: actions/checkout@v3
-     - name: setup
-       run: sudo ./setup/ubuntu/20.04/install_prereqs.sh
-     - name: build and test
-       run: |
-         CC=${{ matrix.cc }} bazel test //... \
-         -c dbg \
-         --test_output=errors \
-         --verbose_failures
-
-  ubsan_focal:
+  ubsan_jammy:
     runs-on: ubuntu-22.04
     steps:
      - name: checkout
-       uses: actions/checkout@v3
+       uses: actions/checkout@v4
      - name: setup
        run: sudo ./setup/ubuntu/22.04/install_prereqs.sh
      - name: build and test
@@ -58,11 +41,11 @@ jobs:
            --linkopt=-lgcc_s \
            --verbose_failures
 
-  asan_focal:
+  asan_jammy:
     runs-on: ubuntu-22.04
     steps:
      - name: checkout
-       uses: actions/checkout@v3
+       uses: actions/checkout@v4
      - name: setup
        run: sudo ./setup/ubuntu/22.04/install_prereqs.sh
      - name: build and test

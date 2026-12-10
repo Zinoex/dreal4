@@ -2,3 +2,5 @@
 bazel-*
 **/*.Dockerfile
 
+# Images install their own Bazel; do not let a launcher demand another version.
+.bazelversion

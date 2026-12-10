@@ -37,3 +37,4 @@ rm "${DEB}"
 
 sed -i "s/BAZEL_VERSION=.*/BAZEL_VERSION=${VERSION}/g" $(find "${ROOT_PATH}"/setup -type f)
 sed -i "s/BAZEL_SHA256=.*/BAZEL_SHA256=${SHA256}/g" $(find "${ROOT_PATH}"/setup -type f)
+echo "${VERSION}" > "${ROOT_PATH}"/.bazelversion
